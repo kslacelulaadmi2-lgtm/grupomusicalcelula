@@ -55,6 +55,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     animatedElements.forEach(el => animationObserver.observe(el));
 
+    // Evita que el clic sintético posterior a un swipe voltee la tarjeta.
+    let suppressCarouselCardClick = false;
+
     // Manejo de tarjetas de servicios con efecto flip
     function handleServiceCards() {
         const serviceCards = document.querySelectorAll('.service-card');
@@ -64,7 +67,18 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`🎴 Tarjetas encontradas: ${serviceCards.length}`);
 
         serviceCards.forEach((card, index) => {
-            if (card.closest('.services-carousel')) return;
+            if (card.closest('.services-carousel')) {
+                // Las tarjetas móviles conservan su DOM para no interferir con el carrusel.
+                if (!card.dataset.flipBound) {
+                    card.dataset.flipBound = 'true';
+                    card.addEventListener('click', function(e) {
+                        if (e.target.closest('a, button')) return;
+                        if (suppressCarouselCardClick) return;
+                        this.classList.toggle('flipped');
+                    });
+                }
+                return;
+            }
 
             const newCard = card.cloneNode(true);
             card.parentNode.replaceChild(newCard, card);
@@ -140,8 +154,10 @@ document.addEventListener('DOMContentLoaded', function() {
             touchEndX = e.changedTouches[0].screenX;
             const diff = touchStartX - touchEndX;
             if (Math.abs(diff) > 50) {
+                suppressCarouselCardClick = true;
                 if (diff > 0) nextSlide();
                 else prevSlide();
+                setTimeout(() => { suppressCarouselCardClick = false; }, 500);
             }
         }, { passive: true });
 
