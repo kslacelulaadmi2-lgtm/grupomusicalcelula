@@ -3278,3 +3278,26 @@ text-decoration-color: none;
     color: #111111 !important;
     background-color: #ffffff !important;
 }
+
+
+/* Etapa 1: flip de las tarjetas del carrusel móvil */
+@media (max-width: 768px) {
+    .services-carousel-track .service-card .service-back-overlay {
+        display: flex;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .services-carousel-track .service-card.flipped .service-content-overlay {
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+    }
+
+    .services-carousel-track .service-card.flipped .service-back-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
