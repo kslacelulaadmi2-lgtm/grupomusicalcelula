@@ -57,7 +57,9 @@ setupCarousel() {
 }
 
 generateVideoGroups() {
-    const videosPerGroup = this.settings.videosPerGroup || 3;
+    const videosPerGroup = window.matchMedia('(max-width: 768px)').matches
+    ? 1
+    : (this.settings.videosPerGroup || 3);
     const totalGroups = Math.ceil(this.videos.length / videosPerGroup);
 
     for (let groupIndex = 0; groupIndex < totalGroups; groupIndex++) {
